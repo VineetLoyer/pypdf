@@ -1062,7 +1062,28 @@ def test_remove_annotations__entries_are_not_dictionaries():
     assert page["/Annots"] == ArrayObject()
 
 
-def test_remove_annotations_with_subtype_iterator():
+@pytest.mark.parametrize(
+    "subtypes",
+    [
+        pytest.param("/Link", id="string"),
+        pytest.param(["/Link"], id="list"),
+    ],
+)
+def test_remove_annotations__subtype_is_not_a_name(subtypes):
+    """A subtype filter keeps annotations whose subtype is an array."""
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=72, height=72)
+    broken = DictionaryObject({NameObject("/Subtype"): ArrayObject([NameObject("/Link")])})
+    link = DictionaryObject({NameObject("/Subtype"): NameObject("/Link")})
+    page[NameObject("/Annots")] = ArrayObject([broken, link])
+
+    writer.remove_annotations(subtypes)
+
+    assert page["/Annots"] == ArrayObject([broken])
+
+
+def test_remove_annotations__subtype_iterator():
+    """An iterator of subtypes removes the matching annotations from all pages."""
     writer = PdfWriter()
     for page_number in range(2):
         writer.add_blank_page(width=72, height=72)
