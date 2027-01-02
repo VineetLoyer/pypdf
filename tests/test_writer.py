@@ -1062,6 +1062,25 @@ def test_remove_annotations__entries_are_not_dictionaries():
     assert page["/Annots"] == ArrayObject()
 
 
+def test_remove_annotations_with_subtype_iterator():
+    writer = PdfWriter()
+    for page_number in range(2):
+        writer.add_blank_page(width=72, height=72)
+        writer.add_annotation(page_number, Text(rect=(0, 0, 20, 20), text="Note"))
+    writer.add_annotation(1, Link(rect=(20, 20, 40, 40), url="https://example.com"))
+
+    writer.remove_annotations(iter(["/Text"]))
+    output = BytesIO()
+    writer.write(output)
+    output.seek(0)
+
+    subtypes_by_page = [
+        [annotation.get_object()["/Subtype"] for annotation in page.get("/Annots", [])]
+        for page in PdfReader(output).pages
+    ]
+    assert subtypes_by_page == [[], ["/Link"]]
+
+
 def test_write_metadata(pdf_file_path):
     pdf_path = RESOURCE_ROOT / "crazyones.pdf"
 
