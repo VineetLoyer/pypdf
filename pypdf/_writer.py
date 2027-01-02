@@ -2267,12 +2267,16 @@ class PdfWriter(PdfDocCommon):
         Remove annotations by annotation subtype.
 
         Args:
-            subtypes: subtype or list of subtypes to be removed.
+            subtypes: subtype or iterable of subtypes to be removed.
                 Examples are: "/Link", "/FileAttachment", "/Sound",
                 "/Movie", "/Screen", ...
                 If you want to remove all annotations, use subtypes=None.
 
         """
+        if isinstance(subtypes, str):
+            subtypes = (subtypes,)
+        elif subtypes is not None:
+            subtypes = frozenset(subtypes)
         for page in self.pages:
             self._remove_annots_from_page(page, subtypes)
 
