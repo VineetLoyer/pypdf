@@ -2276,7 +2276,7 @@ class PdfWriter(PdfDocCommon):
         if isinstance(subtypes, str):
             subtypes = (subtypes,)
         elif subtypes is not None:
-            subtypes = frozenset(subtypes)
+            subtypes = tuple(subtypes)
         for page in self.pages:
             self._remove_annots_from_page(page, subtypes)
 
